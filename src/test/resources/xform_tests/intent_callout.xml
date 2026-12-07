@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<h:html xmlns:h="http://www.w3.org/1999/xhtml" xmlns="http://www.w3.org/2002/xforms" xmlns:jr="http://openrosa.org/javarosa" xmlns:odkx="http://opendatakit.org/xforms">
+    <h:head>
+        <h:title>Intent callout</h:title>
+        <model>
+            <instance>
+                <data xmlns="http://openrosa.org/formdesigner/intent-callout" uiVersion="1" version="1" name="Intent callout">
+                    <name>Alice</name>
+                    <empty />
+                    <print />
+                    <status />
+                </data>
+            </instance>
+            <bind nodeset="/data/name" />
+            <bind nodeset="/data/empty" />
+            <bind nodeset="/data/print" type="intent" />
+            <bind nodeset="/data/status" />
+        </model>
+        <odkx:intent id="render" class="render-document" button-label="Print" update-button-label="Print again">
+            <extra key="greeting" ref="concat('Hello ', /data/name)" />
+            <extra key="blank" ref="/data/empty" />
+            <response key="status" ref="/data/status" />
+        </odkx:intent>
+    </h:head>
+    <h:body>
+        <input ref="/data/name">
+            <label>Name</label>
+        </input>
+        <input ref="/data/print" appearance="intent:render">
+            <label>Print</label>
+        </input>
+    </h:body>
+</h:html>
