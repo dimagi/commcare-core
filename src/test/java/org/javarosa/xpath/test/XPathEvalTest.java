@@ -191,6 +191,9 @@ public class XPathEvalTest {
         testEval("json-stringify(json-array())", null, null, "[]");
         testEval("json-stringify(json-array('x', 1, true(), 1.5, number('x')))", null, null,
                 "[\"x\",1,true,1.5,null]");
+        // finite numbers keep full precision
+        testEval("json-stringify(json-array(0.0000000000001, 1.0000000000001))", null, null,
+                "[1.0E-13,1.0000000000001]");
         // nesting both ways
         testEval("json-stringify(json-array(json-object('a', 'b'), json-array(1, 2)))", null, null,
                 "[{\"a\":\"b\"},[1,2]]");

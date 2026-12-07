@@ -30,7 +30,7 @@ public class JsonValue {
             return value.toString();
         } else if (value instanceof Double) {
             double d = (Double)value;
-            return Double.isNaN(d) || Double.isInfinite(d) ? "null" : FunctionUtils.toString(value);
+            return Double.isNaN(d) || Double.isInfinite(d) ? "null" : JSONObject.numberToString(d);
         }
         return JSONObject.quote(FunctionUtils.toString(value));
     }
