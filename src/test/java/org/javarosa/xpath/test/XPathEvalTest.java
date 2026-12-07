@@ -10,6 +10,7 @@ import org.javarosa.core.model.data.StringData;
 import org.javarosa.core.model.instance.FormInstance;
 import org.javarosa.core.model.instance.TreeElement;
 import org.javarosa.core.model.instance.TreeReference;
+import org.javarosa.core.model.trace.EvaluationTrace;
 import org.javarosa.core.model.utils.DateUtils;
 import org.javarosa.core.services.locale.Localization;
 import org.javarosa.core.services.locale.TableLocaleSource;
@@ -22,6 +23,7 @@ import org.javarosa.xpath.XPathTypeMismatchException;
 import org.javarosa.xpath.XPathUnhandledException;
 import org.javarosa.xpath.XPathUnsupportedException;
 import org.javarosa.xpath.expr.FunctionUtils;
+import org.javarosa.xpath.expr.JsonValue;
 import org.javarosa.xpath.expr.XPathEqExpr;
 import org.javarosa.xpath.expr.XPathExpression;
 import org.javarosa.xpath.expr.XPathNumericLiteral;
@@ -184,6 +186,13 @@ public class XPathEvalTest {
         testEval("json-object('a')", null, null, new XPathArityException());
         testEval("concat(json-object('a', 'b'), '')", null, null, new XPathTypeMismatchException());
         testEval("json-stringify('foo')", null, null, new XPathTypeMismatchException());
+    }
+
+    @Test
+    public void testJsonValueTrace() {
+        EvaluationTrace trace = new EvaluationTrace("json-object('a', 'b')");
+        trace.setOutcome(new JsonValue("{\"a\":\"b\"}"));
+        Assert.assertEquals("{\"a\":\"b\"}", trace.getValue());
     }
 
     @Test
