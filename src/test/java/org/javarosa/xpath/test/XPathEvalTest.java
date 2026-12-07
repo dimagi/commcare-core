@@ -166,6 +166,40 @@ public class XPathEvalTest {
     }
 
     @Test
+    public void testJsonObject() {
+        testEval("json-stringify(json-object())", null, null, "{}");
+        // insertion order preserved, typed values
+        testEval("json-stringify(json-object('b', 'x', 'a', 1, 'c', true(), 'd', 1.5))", null, null,
+                "{\"b\":\"x\",\"a\":1,\"c\":true,\"d\":1.5}");
+        testEval("json-stringify(json-object('n', number('x')))", null, null, "{\"n\":null}");
+        testEval("json-stringify(json-object('q', 'say \"hi\" \\ x'))", null, null,
+                "{\"q\":\"say \\\"hi\\\" \\\\ x\"}");
+        // nesting, also through pass-through functions
+        testEval("json-stringify(json-object('a', json-object('b', 'c')))", null, null,
+                "{\"a\":{\"b\":\"c\"}}");
+        testEval("json-stringify(json-object('a', if(true(), json-object('b', 'c'), 'x')))", null, null,
+                "{\"a\":{\"b\":\"c\"}}");
+        testEval("json-property(json-stringify(json-object('a', 'b')), 'a')", null, null, "b");
+        // errors
+        testEval("json-object('a')", null, null, new XPathArityException());
+        testEval("concat(json-object('a', 'b'), '')", null, null, new XPathTypeMismatchException());
+        testEval("json-stringify('foo')", null, null, new XPathTypeMismatchException());
+    }
+
+    @Test
+    public void testJsonArray() {
+        testEval("json-stringify(json-array())", null, null, "[]");
+        testEval("json-stringify(json-array('x', 1, true(), 1.5, number('x')))", null, null,
+                "[\"x\",1,true,1.5,null]");
+        // nesting both ways
+        testEval("json-stringify(json-array(json-object('a', 'b'), json-array(1, 2)))", null, null,
+                "[{\"a\":\"b\"},[1,2]]");
+        testEval("json-stringify(json-object('list', json-array('a', 'b')))", null, null,
+                "{\"list\":[\"a\",\"b\"]}");
+        testEval("concat(json-array('a'), '')", null, null, new XPathTypeMismatchException());
+    }
+
+    @Test
     public void doTests() {
         System.setProperty("user.timezone", "UTC");
         EvaluationContext ec = getFunctionHandlers();
@@ -781,6 +815,10 @@ public class XPathEvalTest {
         testEval("count(/data/strtest[@val = /data/string])", instance, null, Double.valueOf(1));
 
         testEval("sum(/data/predtest/@num)", instance, null, 4.0);
+        // nodesets expand into one array element per node
+        testEval("json-stringify(json-array(/data/strtest/@val, 'end'))", instance, null,
+                "[\"a\",\"b\",\"string\",\"end\"]");
+        testEval("json-stringify(json-array(/data/strtest[@val = 'none']/@val))", instance, null, "[]");
         testEval("concat(/data/predtest/@num)", instance, null, "2.02");
         testEval("sum(1)", instance, null, new XPathTypeMismatchException());
 

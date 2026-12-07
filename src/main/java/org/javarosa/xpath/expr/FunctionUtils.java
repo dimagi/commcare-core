@@ -90,6 +90,9 @@ public class FunctionUtils {
         funcList.put(XPathEncryptStringFunc.NAME, XPathEncryptStringFunc.class);
         funcList.put(XPathDecryptStringFunc.NAME, XPathDecryptStringFunc.class);
         funcList.put(XPathJsonPropertyFunc.NAME, XPathJsonPropertyFunc.class);
+        funcList.put(XPathJsonObjectFunc.NAME, XPathJsonObjectFunc.class);
+        funcList.put(XPathJsonArrayFunc.NAME, XPathJsonArrayFunc.class);
+        funcList.put(XPathJsonStringifyFunc.NAME, XPathJsonStringifyFunc.class);
         funcList.put(XPathClosestPointOnPolygonFunc.NAME, XPathClosestPointOnPolygonFunc.class);
         funcList.put(XPathIsPointInsidePolygonFunc.NAME, XPathIsPointInsidePolygonFunc.class);
     }
