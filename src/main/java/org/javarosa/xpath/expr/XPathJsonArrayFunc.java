@@ -4,7 +4,6 @@ import org.javarosa.core.model.condition.EvaluationContext;
 import org.javarosa.core.model.instance.DataInstance;
 import org.javarosa.xpath.XPathNodeset;
 import org.javarosa.xpath.parser.XPathSyntaxException;
-import org.json.JSONStringer;
 
 /**
  * json-array(value1, value2, ...): builds a JSON array. Values are encoded like json-object() values;
@@ -31,15 +30,17 @@ public class XPathJsonArrayFunc extends XPathFuncExpr {
 
     @Override
     public Object evalBody(DataInstance model, EvaluationContext evalContext, Object[] evaluatedArgs) {
-        JSONStringer json = new JSONStringer();
-        json.array();
+        StringBuilder sb = new StringBuilder("[");
         for (Object arg : evaluatedArgs) {
             Object[] values = arg instanceof XPathNodeset ? ((XPathNodeset)arg).toArgList() : new Object[]{arg};
             for (Object value : values) {
-                json.value(JsonValue.toJsonValue(value));
+                if (sb.length() > 1) {
+                    sb.append(',');
+                }
+                sb.append(JsonValue.encode(value));
             }
         }
-        json.endArray();
-        return new JsonValue(json.toString());
+        sb.append(']');
+        return new JsonValue(sb.toString());
     }
 }
