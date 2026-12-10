@@ -20,6 +20,11 @@ jobs:
       GRADLE_VERSION: '8.1'
       TAG: ${{ inputs.tag || github.ref_name }}
     steps:
+      - name: Harden runner
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab  # v2.24.0
+        with:
+          egress-policy: audit
+
       - uses: actions/checkout@v6
         with:
           ref: ${{ env.TAG }}
