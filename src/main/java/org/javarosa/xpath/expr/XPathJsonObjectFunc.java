@@ -4,10 +4,7 @@ import org.javarosa.core.model.condition.EvaluationContext;
 import org.javarosa.core.model.instance.DataInstance;
 import org.javarosa.xpath.XPathArityException;
 import org.javarosa.xpath.parser.XPathSyntaxException;
-import org.json.JSONObject;
-
-import java.util.LinkedHashMap;
-import java.util.Map;
+import org.json.JSONStringer;
 
 /**
  * json-object(key1, value1, key2, value2, ...): builds a JSON object, preserving key order.
@@ -37,18 +34,12 @@ public class XPathJsonObjectFunc extends XPathFuncExpr {
 
     @Override
     public Object evalBody(DataInstance model, EvaluationContext evalContext, Object[] evaluatedArgs) {
-        Map<String, String> entries = new LinkedHashMap<>();
+        JSONStringer json = new JSONStringer();
+        json.object();
         for (int i = 0; i < evaluatedArgs.length; i += 2) {
-            entries.put(FunctionUtils.toString(evaluatedArgs[i]), JsonValue.encode(evaluatedArgs[i + 1]));
+            json.key(FunctionUtils.toString(evaluatedArgs[i])).value(JsonValue.toJsonValue(evaluatedArgs[i + 1]));
         }
-        StringBuilder sb = new StringBuilder("{");
-        for (Map.Entry<String, String> e : entries.entrySet()) {
-            if (sb.length() > 1) {
-                sb.append(',');
-            }
-            sb.append(JSONObject.quote(e.getKey())).append(':').append(e.getValue());
-        }
-        sb.append('}');
-        return new JsonValue(sb.toString());
+        json.endObject();
+        return new JsonValue(json.toString());
     }
 }
