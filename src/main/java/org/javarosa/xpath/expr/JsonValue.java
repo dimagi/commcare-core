@@ -30,7 +30,15 @@ public class JsonValue {
             return value.toString();
         } else if (value instanceof Double) {
             double d = (Double)value;
-            return Double.isNaN(d) || Double.isInfinite(d) ? "null" : JSONObject.numberToString(d);
+            if (Double.isNaN(d) || Double.isInfinite(d)) {
+                return "null";
+            }
+            // numberToString switches to scientific notation from 10^7 on the JVM; whole numbers
+            // up to 2^53 are exact in a double, so write them as plain integers
+            if (d == Math.rint(d) && Math.abs(d) <= 0x1p53) {
+                return Long.toString((long)d);
+            }
+            return JSONObject.numberToString(d);
         }
         return JSONObject.quote(FunctionUtils.toString(value));
     }

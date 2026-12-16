@@ -203,6 +203,9 @@ public class XPathEvalTest {
         // finite numbers keep full precision
         testEval("json-stringify(json-array(0.0000000000001, 1.0000000000001))", null, null,
                 "[1.0E-13,1.0000000000001]");
+        // whole numbers >= 10^7 stay out of scientific notation
+        testEval("json-stringify(json-array(12345678, -12345678))", null, null,
+                "[12345678,-12345678]");
         // nesting both ways
         testEval("json-stringify(json-array(json-object('a', 'b'), json-array(1, 2)))", null, null,
                 "[{\"a\":\"b\"},[1,2]]");
