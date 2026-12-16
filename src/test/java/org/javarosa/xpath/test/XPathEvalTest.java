@@ -2,8 +2,10 @@ package org.javarosa.xpath.test;
 
 import static org.junit.Assert.fail;
 
+import org.javarosa.core.model.Constants;
 import org.javarosa.core.model.condition.EvaluationContext;
 import org.javarosa.core.model.condition.IFunctionHandler;
+import org.javarosa.core.model.condition.Recalculate;
 import org.javarosa.core.model.data.IAnswerData;
 import org.javarosa.core.model.data.IntegerData;
 import org.javarosa.core.model.data.StringData;
@@ -193,6 +195,18 @@ public class XPathEvalTest {
         EvaluationTrace trace = new EvaluationTrace("json-object('a', 'b')");
         trace.setOutcome(new JsonValue("{\"a\":\"b\"}"));
         Assert.assertEquals("{\"a\":\"b\"}", trace.getValue());
+    }
+
+    @Test
+    public void testJsonValueInCalculate() {
+        for (int dataType : new int[]{Constants.DATATYPE_TEXT, Constants.DATATYPE_CHOICE}) {
+            try {
+                Recalculate.wrapData(new JsonValue("{}"), dataType);
+                fail("Expected XPathTypeMismatchException for data type " + dataType);
+            } catch (XPathTypeMismatchException e) {
+                Assert.assertTrue(e.getMessage().contains("json-stringify()"));
+            }
+        }
     }
 
     @Test
