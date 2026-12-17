@@ -2,6 +2,7 @@ package org.javarosa.core.model.trace;
 
 import org.javarosa.xpath.XPathNodeset;
 import org.javarosa.xpath.expr.FunctionUtils;
+import org.javarosa.xpath.expr.JsonValue;
 
 import java.util.Vector;
 
@@ -94,6 +95,8 @@ public class EvaluationTrace {
         // more robustly
         if (value instanceof XPathNodeset) {
             return FunctionUtils.getSerializedNodeset((XPathNodeset)value);
+        } else if (value instanceof JsonValue) {
+            return ((JsonValue)value).getJson();
         }
         return FunctionUtils.toString(value);
     }

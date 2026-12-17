@@ -17,6 +17,8 @@ import org.javarosa.core.model.data.UncastData;
 import org.javarosa.core.model.instance.FormInstance;
 import org.javarosa.core.model.instance.TreeReference;
 import org.javarosa.xpath.XPathException;
+import org.javarosa.xpath.XPathTypeMismatchException;
+import org.javarosa.xpath.expr.JsonValue;
 
 import java.util.Date;
 
@@ -43,7 +45,14 @@ public class Recalculate extends Triggerable {
     @Override
     public void apply(TreeReference ref, Object result, FormInstance model, FormDef f) {
         int dataType = f.getMainInstance().resolveReference(ref).getDataType();
-        f.setAnswer(wrapData(result, dataType), ref);
+        IAnswerData data;
+        try {
+            data = wrapData(result, dataType);
+        } catch (XPathException e) {
+            e.setMessagePrefix("Calculation Error: Error in calculation for " + ref.toString(true));
+            throw e;
+        }
+        f.setAnswer(data, ref);
     }
 
     @Override
@@ -66,6 +75,10 @@ public class Recalculate extends Triggerable {
      * storage in the FormInstance
      */
     public static IAnswerData wrapData(Object val, int dataType) {
+        if (val instanceof JsonValue) {
+            throw new XPathTypeMismatchException(
+                    "JSON value can't be stored directly; wrap it in json-stringify()");
+        }
         if ((val instanceof String && ((String)val).length() == 0) ||
                 (val instanceof Double && ((Double)val).isNaN())) {
             return null;

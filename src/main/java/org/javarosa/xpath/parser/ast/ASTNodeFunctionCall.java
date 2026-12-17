@@ -39,7 +39,10 @@ import org.javarosa.xpath.expr.XPathIndexOfFunc;
 import org.javarosa.xpath.expr.XPathIntFunc;
 import org.javarosa.xpath.expr.XPathJoinChunkFunc;
 import org.javarosa.xpath.expr.XPathJoinFunc;
+import org.javarosa.xpath.expr.XPathJsonArrayFunc;
+import org.javarosa.xpath.expr.XPathJsonObjectFunc;
 import org.javarosa.xpath.expr.XPathJsonPropertyFunc;
+import org.javarosa.xpath.expr.XPathJsonStringifyFunc;
 import org.javarosa.xpath.expr.XPathLogFunc;
 import org.javarosa.xpath.expr.XPathLogTenFunc;
 import org.javarosa.xpath.expr.XPathLowerCaseFunc;
@@ -259,6 +262,12 @@ public class ASTNodeFunctionCall extends ASTNode {
                 return new XPathDecryptStringFunc(args);
             case "json-property":
                 return new XPathJsonPropertyFunc(args);
+            case "json-object":
+                return new XPathJsonObjectFunc(args);
+            case "json-array":
+                return new XPathJsonArrayFunc(args);
+            case "json-stringify":
+                return new XPathJsonStringifyFunc(args);
             case "closest-point-on-polygon":
                 return new XPathClosestPointOnPolygonFunc(args);
             case "is-point-inside-polygon":
