@@ -527,13 +527,14 @@ public class XFormParser {
                     if (e.getChildCount() > 0) {
                         for (int k = 0; k < e.getChildCount(); ++k) {
                             switch (e.getType(k)) {
+                                case Element.IGNORABLE_WHITESPACE:
+                                    continue;
                                 case Element.TEXT:
-                                    if ("".equals(e.getText(i).trim())) {
+                                    if ("".equals(e.getText(k).trim())) {
                                         //this isn't real data
                                         continue;
                                     }
-                                case Element.IGNORABLE_WHITESPACE:
-                                    continue;
+                                    throw new XFormParseException("Instance declaration for instance " + instanceid + " contains both a src and a body, only one is permitted", e);
                                 case Element.ELEMENT:
                                     throw new XFormParseException("Instance declaration for instance " + instanceid + " contains both a src and a body, only one is permitted", e);
                             }
