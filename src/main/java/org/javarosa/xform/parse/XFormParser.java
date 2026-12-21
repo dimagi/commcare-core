@@ -122,6 +122,7 @@ public class XFormParser {
     private Element mainInstanceNode; //top-level data node of the instance; saved off so it can be processed after the <bind>s
     private Vector<Element> instanceNodes;
     private Vector<String> instanceNodeIdStrs;
+    private Vector<Element> instanceDeclarations;
     private String defaultNamespace;
     private Vector<String> itextKnownForms;
 
@@ -258,6 +259,7 @@ public class XFormParser {
         mainInstanceNode = null;
         instanceNodes = new Vector<>();
         instanceNodeIdStrs = new Vector<>();
+        instanceDeclarations = new Vector<>();
         repeatTree = null;
         defaultNamespace = null;
 
@@ -517,26 +519,27 @@ public class XFormParser {
         if (instanceNodes.size() > 1) {
             for (int i = 1; i < instanceNodes.size(); i++) {
                 Element e = instanceNodes.elementAt(i);
-                String srcLocation = e.getAttributeValue(null, "src");
+                Element declaration = instanceDeclarations.elementAt(i);
+                String srcLocation = declaration.getAttributeValue(null, "src");
                 String instanceid = instanceNodeIdStrs.elementAt(i);
 
                 DataInstance di;
                 if (srcLocation != null) {
                     //If there's a src, we shouldn't accept a body, so make
                     //sure these are real children and not whitespace issues
-                    if (e.getChildCount() > 0) {
-                        for (int k = 0; k < e.getChildCount(); ++k) {
-                            switch (e.getType(k)) {
+                    if (declaration.getChildCount() > 0) {
+                        for (int k = 0; k < declaration.getChildCount(); ++k) {
+                            switch (declaration.getType(k)) {
                                 case Element.IGNORABLE_WHITESPACE:
                                     continue;
                                 case Element.TEXT:
-                                    if ("".equals(e.getText(k).trim())) {
+                                    if ("".equals(declaration.getText(k).trim())) {
                                         //this isn't real data
                                         continue;
                                     }
-                                    throw new XFormParseException("Instance declaration for instance " + instanceid + " contains both a src and a body, only one is permitted", e);
+                                    throw new XFormParseException("Instance declaration for instance " + instanceid + " contains both a src and a body, only one is permitted", declaration);
                                 case Element.ELEMENT:
-                                    throw new XFormParseException("Instance declaration for instance " + instanceid + " contains both a src and a body, only one is permitted", e);
+                                    throw new XFormParseException("Instance declaration for instance " + instanceid + " contains both a src and a body, only one is permitted", declaration);
                             }
                         }
                     }
@@ -883,6 +886,7 @@ public class XFormParser {
 
         instanceNodes.addElement(instanceNode);
         instanceNodeIdStrs.addElement(instanceId);
+        instanceDeclarations.addElement(instance);
     }
 
     protected QuestionDef parseUpload(IFormElement parent, Element e, int controlUpload) {
