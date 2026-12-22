@@ -37,6 +37,16 @@ public class InstanceSrcParseTests {
         assertRejected("stray text");
     }
 
+    @Test
+    public void srcInstanceWithElementBodyIsRejected() throws IOException {
+        assertRejected("<session/>");
+    }
+
+    @Test
+    public void srcInstanceWithIndentedElementBodyIsRejected() throws IOException {
+        assertRejected("\n    <session><data/></session>\n");
+    }
+
     private static void assertRejected(String instanceBody) throws IOException {
         try {
             parse(instanceBody);
