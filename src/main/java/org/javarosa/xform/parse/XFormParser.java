@@ -526,16 +526,11 @@ public class XFormParser {
                     //sure these are real children and not whitespace issues
                     if (e.getChildCount() > 0) {
                         for (int k = 0; k < e.getChildCount(); ++k) {
-                            switch (e.getType(k)) {
-                                case Element.TEXT:
-                                    if ("".equals(e.getText(i).trim())) {
-                                        //this isn't real data
-                                        continue;
-                                    }
-                                case Element.IGNORABLE_WHITESPACE:
-                                    continue;
-                                case Element.ELEMENT:
-                                    throw new XFormParseException("Instance declaration for instance " + instanceid + " contains both a src and a body, only one is permitted", e);
+                            int type = e.getType(k);
+                            boolean isBody = type == Element.ELEMENT
+                                    || (type == Element.TEXT && !"".equals(e.getText(k).trim()));
+                            if (isBody) {
+                                throw new XFormParseException("Instance declaration for instance " + instanceid + " contains both a src and a body, only one is permitted", e);
                             }
                         }
                     }
