@@ -1,5 +1,8 @@
 package org.javarosa.xform.parse;
 
+import org.javarosa.core.model.FormDef;
+import org.javarosa.core.model.instance.DataInstance;
+import org.javarosa.core.model.instance.FormInstance;
 import org.junit.Assert;
 import org.junit.Test;
 
@@ -19,7 +22,11 @@ public class InstanceSrcParseTests {
                     + "<h:body><input ref=\"/data/q\"><label>Q</label></input></h:body></h:html>";
 
     private static void parse(String instanceBody) throws IOException {
-        new XFormParser(new StringReader(String.format(FORM_TEMPLATE, instanceBody))).parse();
+        parseForm(String.format(FORM_TEMPLATE, instanceBody));
+    }
+
+    private static FormDef parseForm(String form) throws IOException {
+        return new XFormParser(new StringReader(form)).parse();
     }
 
     @Test
@@ -45,6 +52,24 @@ public class InstanceSrcParseTests {
     @Test
     public void srcInstanceWithIndentedElementBodyIsRejected() throws IOException {
         assertRejected("\n    <session><data/></session>\n");
+    }
+
+    @Test
+    public void srcOnEmptyChildElementIsInlineData() throws IOException {
+        assertInline("<d src=\"jr://fixture/f\"/>");
+    }
+
+    @Test
+    public void srcOnChildElementWithBodyIsInlineData() throws IOException {
+        assertInline("<d src=\"jr://fixture/f\"><i>1</i></d>");
+    }
+
+    private static void assertInline(String instanceBody) throws IOException {
+        String inlineInstance = "<instance id=\"inline\">" + instanceBody + "</instance><bind ";
+        FormDef form = parseForm(String.format(FORM_TEMPLATE, "").replace("<bind ", inlineInstance));
+        DataInstance instance = form.getNonMainInstance("inline");
+        Assert.assertTrue(String.valueOf(instance), instance instanceof FormInstance);
+        Assert.assertEquals("d", instance.getRoot().getName());
     }
 
     private static void assertRejected(String instanceBody) throws IOException {
